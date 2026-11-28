@@ -13,7 +13,7 @@ Rather than attempting a high-risk "big bang" rewrite, the workload was systemat
 ## Architecture Progression
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph AWS["AWS (Source Environment)"]
         EC2["AWS EC2<br/>cymbal-source-vm<br/>(Apache Web App)"]
     end
