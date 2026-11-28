@@ -1,0 +1,19 @@
+apiVersion: skaffold/v4beta4
+kind: Config
+build:
+    artifacts:
+        - image: linux-system
+          context: ./
+          docker:
+            dockerfile: Dockerfile
+manifests:
+    rawYaml:
+        - ./deployment_spec.yaml
+deploy:
+    kubectl: {}
+profiles:
+    - name: cloudbuild
+      build:
+        googleCloudBuild:
+            timeout: 3600s
+            logStreamingOption: STREAM_OFF
