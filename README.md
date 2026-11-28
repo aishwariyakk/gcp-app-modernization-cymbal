@@ -13,26 +13,23 @@ Rather than attempting a high-risk "big bang" rewrite, the workload was systemat
 ## Architecture Progression
 
 ```mermaid
-flowchart TD
-    subgraph AWS["AWS (Source Environment)"]
-        EC2["AWS EC2<br/>cymbal-source-vm<br/>(Apache Web App)"]
-    end
+flowchart LR
+    EC2["AWS EC2<br/>cymbal-source-vm"]
+    GCE["Compute Engine<br/>cymbal-web-vm"]
+    GCR["Container Registry<br/>linux-system image"]
+    GKE["GKE Cluster<br/>LoadBalancer (HTTP)"]
+    CR["Cloud Run<br/>Serverless (HTTPS)"]
 
-    subgraph GCP["Google Cloud Platform"]
-        M2VM["Migrate to VMs<br/>(M2VM)"]
-        GCE["Compute Engine<br/>cymbal-web-vm<br/>(e2-standard-2)"]
-        M2C["Migrate to Containers<br/>(m2c CLI + Skaffold)"]
-        GCR["Container Registry<br/>eu.gcr.io/.../linux-system"]
-        GKE["GKE Standard Cluster<br/>cymbal-k8-cluster<br/>(HTTP LoadBalancer)"]
-        CR["Cloud Run<br/>cymbal-web-serverless<br/>(Managed HTTPS)"]
-    end
+    EC2 -->|M2VM Replication| GCE
+    GCE -->|m2c CLI + Skaffold| GCR
+    GCR -->|Deploy| GKE
+    GCR -->|Deploy| CR
 
-    EC2 -->|Continuous Block Replication| M2VM
-    M2VM -->|Test Clone| GCE
-    GCE -->|Filesystem Copy & Analyze| M2C
-    M2C -->|Build & Push Image| GCR
-    GCR -->|Deploy Manifests| GKE
-    GCR -->|Direct Serverless Deploy| CR
+    style EC2 fill:#232F3E,stroke:#FF9900,color:#FFFFFF
+    style GCE fill:#1A73E8,stroke:#8AB4F8,color:#FFFFFF
+    style GCR fill:#1A73E8,stroke:#8AB4F8,color:#FFFFFF
+    style GKE fill:#0F9D58,stroke:#81C995,color:#FFFFFF
+    style CR fill:#0F9D58,stroke:#81C995,color:#FFFFFF
 ```
 
 ## Compute Paradigm Comparison
